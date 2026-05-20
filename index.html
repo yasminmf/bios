@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASCII BIOS Image Converter</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="desktop-shell">
+      <section class="window" aria-label="Conversor de imagem para arte ASCII">
+        <header class="titlebar">
+          <div class="titlebar__label">
+            <span class="status-dot"></span>
+            <span>ASCII BIOS CONVERTER.EXE</span>
+          </div>
+          <div class="window-buttons" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </header>
+
+        <div class="boot-strip">
+          <span>AWARD MODULAR BIOS v4.51PG</span>
+          <span>CPU CLOCK 66MHz</span>
+          <span>MEMORY TEST: OK</span>
+          <span>ASCII CORE READY</span>
+        </div>
+
+        <div class="workspace">
+          <aside class="panel controls">
+            <div class="panel__header">CONFIG.SYS</div>
+
+            <div class="field">
+              <div class="map-title">Fonte</div>
+              <div class="mode-tabs" id="sourceModeTabs">
+                <button id="imageModeButton" type="button" class="is-active">Imagem</button>
+                <button id="videoModeButton" type="button">Video</button>
+              </div>
+            </div>
+
+            <label class="file-loader" for="imageInput">
+              <span>Carregar JPEG / PNG</span>
+              <input id="imageInput" type="file" accept="image/*">
+            </label>
+
+            <div class="source-card">
+              <canvas id="sourceCanvas" width="360" height="220" aria-label="Prévia da imagem original"></canvas>
+              <div id="fileMeta" class="meta-line">Aguardando imagem...</div>
+            </div>
+
+            <div class="field">
+              <div class="section-title">Presets visuais</div>
+              <div class="preset-grid" id="stylePresets">
+                <button type="button" data-preset="terminal">TERMINAL</button>
+                <button type="button" data-preset="matrix">MATRIX</button>
+                <button type="button" data-preset="amber">CRT AMBER</button>
+                <button type="button" data-preset="cyberpunk">CYBERPUNK</button>
+                <button type="button" data-preset="retroman">RETROMAN</button>
+                <button type="button" data-preset="xerox">XEROX</button>
+                <button type="button" data-preset="bsod">BLUE SCREEN</button>
+                <button type="button" data-preset="binaryGhost">BINARY GHOST</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="section-title">Sequencia de caracteres</div>
+              <label for="charsetPresetSelect">Preset base</label>
+              <select id="charsetPresetSelect">
+                <option value="classic">Standard</option>
+                <option value="blocks">Blocks</option>
+                <option value="simple">Simple</option>
+                <option value="binary">Binary</option>
+                <option value="dense">Dense</option>
+                <option value="minimal">Minimal</option>
+                <option value="retro">Retro</option>
+                <option value="symbols">Symbols</option>
+                <option value="braille">Braille</option>
+                <option value="hex">Hexadecimal</option>
+                <option value="code">Codigo</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="charset">Símbolos usados</label>
+              <textarea id="charset" spellcheck="false" rows="3">@%#*+=-:. </textarea>
+              <div class="preset-actions">
+                <button id="binaryCharset" type="button">USAR 0/1</button>
+                <button id="classicCharset" type="button">ASCII CLASSICO</button>
+                <button class="charset-preset" type="button" data-charset="blocks">BLOCOS</button>
+                <button class="charset-preset" type="button" data-charset="braille">BRAILLE</button>
+                <button class="charset-preset" type="button" data-charset="hex">HEXA</button>
+                <button class="charset-preset" type="button" data-charset="code">CODIGO</button>
+                <button class="charset-preset" type="button" data-charset="dense">DENSO</button>
+                <button class="charset-preset" type="button" data-charset="dots">PONTOS</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="map-title">Mapa de caracteres</div>
+              <div id="charMap" class="char-map" aria-label="Mapa de caracteres para escolher símbolos"></div>
+            </div>
+
+            <div class="field">
+              <div class="section-title">Tipografia</div>
+              <label for="fontFamily">Família da fonte</label>
+              <select id="fontFamily">
+                <option value="monospace">Monoespacada</option>
+                <option value="'Courier New', monospace">Courier New</option>
+                <option value="Consolas, monospace">Consolas</option>
+                <option value="'Lucida Console', monospace">Lucida Console</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="density">Complexidade / largura ASCII</label>
+              <div class="slider-row">
+                <input id="density" type="range" min="40" max="260" value="130">
+                <output id="densityValue">130</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="glyphScale">Tamanho dos símbolos</label>
+              <div class="slider-row">
+                <input id="glyphScale" type="range" min="8" max="28" value="14">
+                <output id="glyphScaleValue">14</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="charSpacing">Espaçamento de caracteres</label>
+              <div class="slider-row">
+                <input id="charSpacing" type="range" min="70" max="160" value="100">
+                <output id="charSpacingValue">1.00</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="lineHeight">Altura da linha</label>
+              <div class="slider-row">
+                <input id="lineHeight" type="range" min="80" max="180" value="112">
+                <output id="lineHeightValue">1.12</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="section-title">Tom e leitura</div>
+              <label for="contrast">Contraste</label>
+              <div class="slider-row">
+                <input id="contrast" type="range" min="-80" max="120" value="24">
+                <output id="contrastValue">24</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="brightness">Brilho</label>
+              <div class="slider-row">
+                <input id="brightness" type="range" min="-80" max="80" value="0">
+                <output id="brightnessValue">0</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="gamma">Gama</label>
+              <div class="slider-row">
+                <input id="gamma" type="range" min="45" max="220" value="95">
+                <output id="gammaValue">0.95</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="sharpness">Nitidez</label>
+              <div class="slider-row">
+                <input id="sharpness" type="range" min="0" max="120" value="45">
+                <output id="sharpnessValue">45</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edgeBoost">Realce de bordas</label>
+              <div class="slider-row">
+                <input id="edgeBoost" type="range" min="0" max="160" value="55">
+                <output id="edgeBoostValue">55</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dither">Dithering</label>
+              <div class="slider-row">
+                <input id="dither" type="range" min="0" max="100" value="28">
+                <output id="ditherValue">28</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="section-title">RetroMan</div>
+              <button id="applyRetroman" type="button">APLICAR RETROMAN</button>
+            </div>
+
+            <div class="field">
+              <label for="ditherAlgorithm">Algoritmo</label>
+              <select id="ditherAlgorithm">
+                <option value="bayer">Bayer</option>
+                <option value="floyd">Floyd</option>
+                <option value="atkinson">Atkinson</option>
+                <option value="blue">Blue</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="retroNoise">Ruído retrô</label>
+              <div class="slider-row">
+                <input id="retroNoise" type="range" min="0" max="100" value="0">
+                <output id="retroNoiseValue">0</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="toggle toggle--single">
+                <input id="edgeDetect" type="checkbox" checked>
+                <span>Detecção de borda</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="section-title">Cor e composição</div>
+              <label for="colorMode">Cores</label>
+              <select id="colorMode">
+                <option value="source">Cores da imagem</option>
+                <option value="mono">Monocromático fósforo</option>
+                <option value="palette">Paleta limitada</option>
+                <option value="gradient">Gradiente 3 tons</option>
+                <option value="invert">Inverter luminância</option>
+              </select>
+            </div>
+
+            <label class="toggle">
+              <input id="invertTone" type="checkbox">
+              <span>Inverter</span>
+            </label>
+
+            <label class="toggle">
+              <input id="overlayOriginal" type="checkbox">
+              <span>Sobrepor original</span>
+            </label>
+
+            <div class="field">
+              <label for="overlayOpacity">Opacidade da sobreposição</label>
+              <div class="slider-row">
+                <input id="overlayOpacity" type="range" min="0" max="100" value="45">
+                <output id="overlayOpacityValue">45%</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="overlayBlur">Intensidade do desfoque</label>
+              <div class="slider-row">
+                <input id="overlayBlur" type="range" min="0" max="24" value="0">
+                <output id="overlayBlurValue">0px</output>
+              </div>
+            </div>
+
+            <div class="field palette-field">
+              <label for="foregroundColor">Cor principal</label>
+              <input id="foregroundColor" type="color" value="#3bff74">
+              <label for="backgroundColor">Fundo</label>
+              <input id="backgroundColor" type="color" value="#061606">
+              <label for="shadowColor">Sombra</label>
+              <input id="shadowColor" type="color" value="#08240f">
+              <label for="midColor">Meio tom</label>
+              <input id="midColor" type="color" value="#36d96a">
+              <label for="highlightColor">Luz</label>
+              <input id="highlightColor" type="color" value="#d8ffe2">
+            </div>
+          </aside>
+
+          <section class="preview-zone">
+            <div class="screen panel">
+              <div class="panel__header screen__header">
+                <span>ASCII PREVIEW</span>
+                <span id="renderStats">0 x 0</span>
+              </div>
+              <div class="live-stage">
+                <div class="crt-frame" id="asciiFrame">
+                  <canvas id="asciiCanvas" aria-label="Prévia renderizada da arte ASCII"></canvas>
+                  <canvas id="compareCanvas" class="compare-canvas" aria-label="Comparação com imagem original"></canvas>
+                  <div class="hud" id="hud">ASCII CORE READY</div>
+                  <pre id="asciiText" aria-label="Texto ASCII gerado"></pre>
+                </div>
+              </div>
+              <canvas id="fullscreenSourceCanvas" class="fullscreen-source" width="360" height="220" aria-label="Miniatura da imagem original"></canvas>
+              <video id="webcamVideo" class="hidden-video" autoplay muted playsinline></video>
+            </div>
+          </section>
+
+          <aside class="panel export-panel">
+            <div class="panel__header">EXPORT.BAT</div>
+
+            <div class="field">
+              <label for="exportScale">Escala de exportação</label>
+              <div class="slider-row">
+                <input id="exportScale" type="range" min="1" max="6" value="3">
+                <output id="exportScaleValue">3x</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="dpi">DPI</label>
+              <div class="slider-row">
+                <input id="dpi" type="range" min="72" max="300" value="300">
+                <output id="dpiValue">300</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="jpegQuality">Qualidade JPEG</label>
+              <div class="slider-row">
+                <input id="jpegQuality" type="range" min="55" max="100" value="92">
+                <output id="jpegQualityValue">92</output>
+              </div>
+            </div>
+
+            <label class="toggle">
+              <input id="transparentPng" type="checkbox" checked>
+              <span>PNG sem fundo</span>
+            </label>
+
+            <label class="toggle">
+              <input id="showTextPreview" type="checkbox">
+              <span>Ver como texto copiável</span>
+            </label>
+
+            <label class="toggle">
+              <input id="matrixMode" type="checkbox" checked>
+              <span>Modo Matrix dinâmico</span>
+            </label>
+
+            <label class="toggle">
+              <input id="binaryRain" type="checkbox">
+              <span>Chuva binária no fundo</span>
+            </label>
+
+            <label class="toggle">
+              <input id="glitchJitter" type="checkbox">
+              <span>Glitch de deslocamento</span>
+            </label>
+
+            <label class="toggle">
+              <input id="glitchScan" type="checkbox">
+              <span>Scanlines corrompidas</span>
+            </label>
+
+            <label class="toggle">
+              <input id="crtOverlay" type="checkbox" checked>
+              <span>Overlay CRT/HUD</span>
+            </label>
+
+            <label class="toggle">
+              <input id="posterMode" type="checkbox">
+              <span>Exportar como pôster</span>
+            </label>
+
+            <label class="toggle">
+              <input id="glitchTimeline" type="checkbox">
+              <span>Timeline de glitches</span>
+            </label>
+
+            <div class="field">
+              <label for="compareAmount">Comparar original</label>
+              <div class="slider-row">
+                <input id="compareAmount" type="range" min="0" max="100" value="0">
+                <output id="compareAmountValue">0%</output>
+              </div>
+            </div>
+
+            <div class="field camera-picker">
+              <label for="cameraSelect">Câmera</label>
+              <select id="cameraSelect">
+                <option value="">Nenhuma camera detectada</option>
+              </select>
+              <label for="cameraFacing">Lente preferida (mobile)</label>
+              <select id="cameraFacing">
+                <option value="user">Frontal (selfie)</option>
+                <option value="environment">Traseira</option>
+              </select>
+              <button id="refreshCameras" type="button">BUSCAR CAMERAS</button>
+              <div id="cameraStatus" class="device-status">Permita acesso para listar nomes reais.</div>
+            </div>
+
+            <div class="field">
+              <label for="videoDuration">Duração do vídeo</label>
+              <div class="slider-row">
+                <input id="videoDuration" type="range" min="3" max="15" value="6">
+                <output id="videoDurationValue">6s</output>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="videoDetail">Detalhe do vídeo ao vivo</label>
+              <div class="slider-row">
+                <input id="videoDetail" type="range" min="60" max="180" value="120">
+                <output id="videoDetailValue">120</output>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="renderButton" type="button">RENDER</button>
+              <button id="startWebcam" type="button">ABRIR WEBCAM</button>
+              <button id="stopWebcam" type="button">FECHAR WEBCAM</button>
+              <button id="capturePhoto" type="button">CAPTURAR FOTO</button>
+              <button id="recordVideo" type="button">GRAVAR VIDEO</button>
+              <button id="fullscreenButton" type="button">TELA CHEIA</button>
+              <button id="downloadPng" type="button">SALVAR PNG</button>
+              <button id="downloadJpeg" type="button">SALVAR JPEG</button>
+              <button id="copyText" type="button">COPIAR ASCII</button>
+            </div>
+
+            <div class="log" id="log" role="status" aria-live="polite">
+              &gt; Insira uma imagem para iniciar.
+            </div>
+
+            <div class="field">
+              <div class="map-title">Galeria da sessão</div>
+              <div id="gallery" class="gallery"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
